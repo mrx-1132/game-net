@@ -105,19 +105,42 @@ const FullscreenButton = React.memo(function FullscreenButton() {
   );
 });
 
-// ساعت بالای صفحه: state خودش را دارد تا هر ثانیه کل App دوباره رندر نشود
-const HeaderClock = React.memo(function HeaderClock({ part }: { part: 'time' | 'date' }) {
+// ساعت و تاریخ بالای صفحه: state خودش را دارد تا هر ثانیه کل App دوباره رندر نشود
+let _clockFmts: { time: Intl.DateTimeFormat; day: Intl.DateTimeFormat; date: Intl.DateTimeFormat } | null = null;
+function getClockFmts() {
+  if (!_clockFmts) {
+    _clockFmts = {
+      time: new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }),
+      day: new Intl.DateTimeFormat('fa-IR', { weekday: 'long' }),
+      date: new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }),
+    };
+  }
+  return _clockFmts;
+}
+
+const HeaderClock = React.memo(function HeaderClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+  const f = getClockFmts();
+  const parts = f.time.formatToParts(now);
+  const part = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return (
-    <>
-      {part === 'time'
-        ? now.toLocaleTimeString('fa-IR')
-        : now.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' })}
-    </>
+    <div className="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-2xl bg-white/5 border border-white/10 select-none">
+      <div dir="ltr" className="flex items-baseline leading-none font-black" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <span className="text-2xl text-white">{part('hour')}</span>
+        <span className="text-xl text-accent px-0.5 animate-pulse">:</span>
+        <span className="text-2xl text-white">{part('minute')}</span>
+        <span className="text-sm text-accent ml-1.5 inline-block min-w-[1.4em] text-center">{part('second')}</span>
+      </div>
+      <div className="h-8 w-px bg-white/10"></div>
+      <div className="flex flex-col items-start leading-tight">
+        <span className="text-[11px] font-bold text-accent">{f.day.format(now)}</span>
+        <span className="text-[13px] font-bold text-zinc-300">{f.date.format(now)}</span>
+      </div>
+    </div>
   );
 });
 
@@ -2632,12 +2655,7 @@ export default function App() {
 
             <FullscreenButton />
 
-            <div className="hidden md:flex flex-col text-left items-end justify-center">
-              <span className="text-white text-base sm:text-xl font-black font-mono tracking-wide leading-none"><HeaderClock part="time" /></span>
-              <span className="text-zinc-300 text-base sm:text-xl font-black font-mono tracking-wide leading-none mt-1 select-none" dir="ltr">
-                <HeaderClock part="date" />
-              </span>
-            </div>
+            <HeaderClock />
 
             <div className="h-8 w-px bg-white/5 hidden md:block"></div>
 
