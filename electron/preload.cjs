@@ -40,4 +40,12 @@ contextBridge.exposeInMainWorld('updateBridge', {
 contextBridge.exposeInMainWorld('appBridge', {
   // بعد از alert/confirm فوکوس صفحه‌کلید را به پنجره برمی‌گرداند (باگ Electron روی ویندوز)
   refocus: () => ipcRenderer.send('app:refocus'),
+  // تمام‌صفحه
+  toggleFullscreen: () => ipcRenderer.send('app:toggle-fullscreen'),
+  isFullscreen: () => ipcRenderer.invoke('app:is-fullscreen'),
+  onFullscreenChange: (cb) => {
+    const h = (_e, v) => cb(!!v);
+    ipcRenderer.on('app:fullscreen', h);
+    return () => ipcRenderer.removeListener('app:fullscreen', h);
+  },
 });

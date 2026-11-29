@@ -4,7 +4,7 @@ import {
   Settings, Flame, Info, Clock, AlertTriangle, RefreshCw,
   Lock, Key, LayoutGrid, LayoutList, Database, Sun, Moon,
   ChevronDown, Sparkles, Play, FileText, Trash2, Edit3, Check, X,
-  User, Shield, LogOut
+  User, Shield, LogOut, Maximize, Minimize
 } from 'lucide-react';
 
 import { 
@@ -79,6 +79,31 @@ const getStoredLocal = (key: string, defaults: any) => {
     return defaults;
   }
 };
+
+// دکمه‌ی تمام‌صفحه / خروج از تمام‌صفحه (فقط داخل برنامه‌ی ویندوز نمایش داده می‌شود)
+const FullscreenButton = React.memo(function FullscreenButton() {
+  const bridge = (window as any).appBridge;
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!bridge?.onFullscreenChange) return;
+    let alive = true;
+    bridge.isFullscreen?.().then((v: boolean) => { if (alive) setFull(!!v); }).catch(() => {});
+    const off = bridge.onFullscreenChange((v: boolean) => setFull(v));
+    return () => { alive = false; off?.(); };
+  }, [bridge]);
+  if (!bridge?.toggleFullscreen) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => bridge.toggleFullscreen()}
+      className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition-colors cursor-pointer"
+      title={full ? 'خروج از تمام‌صفحه (F11)' : 'تمام‌صفحه (F11)'}
+      aria-label={full ? 'خروج از حالت تمام‌صفحه' : 'ورود به حالت تمام‌صفحه'}
+    >
+      {full ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+    </button>
+  );
+});
 
 // ساعت بالای صفحه: state خودش را دارد تا هر ثانیه کل App دوباره رندر نشود
 const HeaderClock = React.memo(function HeaderClock({ part }: { part: 'time' | 'date' }) {
@@ -2604,6 +2629,8 @@ export default function App() {
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-indigo-500" />}
             </button>
+
+            <FullscreenButton />
 
             <div className="hidden md:flex flex-col text-left items-end justify-center">
               <span className="text-white text-base sm:text-xl font-black font-mono tracking-wide leading-none"><HeaderClock part="time" /></span>

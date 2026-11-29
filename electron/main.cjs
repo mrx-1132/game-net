@@ -73,6 +73,43 @@ ipcMain.on('app:refocus', () => {
   } catch (e) { log('refocus failed', e); }
 });
 
+// ---------- پوشه‌ی پیش‌فرض ذخیره‌ی بکاپ ----------
+// آخرین پوشه‌ای که کاربر برای ذخیره‌ی فایل (بکاپ پایان شیفت و ...) انتخاب کرده یادآوری می‌شود
+// و دفعه‌ی بعد پنجره‌ی ذخیره همان‌جا باز می‌شود (به‌جای Downloads).
+const saveDirFile = () => path.join(app.getPath('userData'), 'last-save-dir.json');
+function readSaveDir() {
+  try {
+    const dir = JSON.parse(fs.readFileSync(saveDirFile(), 'utf8')).dir;
+    return dir && fs.existsSync(dir) ? dir : null;
+  } catch { return null; }
+}
+function writeSaveDir(dir) {
+  try { fs.writeFileSync(saveDirFile(), JSON.stringify({ dir })); } catch (e) { log('save dir write failed', e); }
+}
+let downloadHooked = false;
+function hookDownloads(session) {
+  if (downloadHooked) return;
+  downloadHooked = true;
+  session.on('will-download', (_e, item) => {
+    try {
+      const dir = readSaveDir();
+      if (dir) item.setSaveDialogOptions({ defaultPath: path.join(dir, item.getFilename()) });
+      item.once('done', (_ev, state) => {
+        if (state !== 'completed') return;
+        const saved = item.getSavePath();
+        if (saved) writeSaveDir(path.dirname(saved));
+      });
+    } catch (e) { log('will-download hook failed', e); }
+  });
+}
+
+// دکمه‌ی تمام‌صفحه داخل رابط برنامه
+ipcMain.on('app:toggle-fullscreen', () => {
+  const w = mainWindow;
+  if (w && !w.isDestroyed()) w.setFullScreen(!w.isFullScreen());
+});
+ipcMain.handle('app:is-fullscreen', () => !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isFullScreen()));
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     title: 'سامانه هوشمند مدیریت گیم‌نت | GameNet Manager',
@@ -105,6 +142,10 @@ function createWindow() {
   setTimeout(showWindow, 5000);
 
   const wc = mainWindow.webContents;
+  hookDownloads(wc.session);
+  const sendFs = (v) => { if (!wc.isDestroyed()) wc.send('app:fullscreen', v); };
+  mainWindow.on('enter-full-screen', () => sendFs(true));
+  mainWindow.on('leave-full-screen', () => sendFs(false));
   wc.on('did-fail-load', (_e, code, desc, url) => {
     log('did-fail-load', code, desc, url);
     showWindow();
