@@ -17,6 +17,11 @@ import {
 } from '../services/licenseService';
 
 type MFile = { name: string; size: number };
+
+// مرورگر/ویندوز موقع دانلود دوباره‌ی یک فایل، به نامش " (1)" اضافه می‌کند؛ برای تطبیق نام‌ها آن را نادیده می‌گیریم
+// (درستی فایل را بعداً سرور با اندازه و sha512 داخل manifest چک می‌کند)
+const normName = (n: string) => n.replace(/\s*\(\d+\)(?=\.[^.]+$)/, '').trim().toLowerCase();
+const sameFile = (a: string, b: string) => a === b || normName(a) === normName(b);
 const fmtSize = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 const fmtDate = (iso: string) => {
   try { return new Date(iso).toLocaleDateString('fa-IR'); } catch { return iso; }
@@ -164,8 +169,8 @@ export default function UpdatesModal({ licenses, onClose, notify }: Props) {
     setError(''); setManifest(null); setProgress({});
     const files: File[] = e.target.files ? Array.from(e.target.files) : [];
     setSelected(files);
-    const mf = files.find((f) => f.name === 'manifest.json');
-    const sf = files.find((f) => f.name === 'manifest.sig');
+    const mf = files.find((f) => sameFile(f.name, 'manifest.json'));
+    const sf = files.find((f) => sameFile(f.name, 'manifest.sig'));
     if (!mf || !sf) { setError('همه فایل‌های پوشه release/<نسخه> را با هم انتخاب کنید (از جمله manifest.json و manifest.sig).'); return; }
     const raw = await mf.text();
     try {
@@ -177,7 +182,7 @@ export default function UpdatesModal({ licenses, onClose, notify }: Props) {
     }
   };
 
-  const missing = manifest ? (Object.values(manifest.files) as MFile[]).filter((f) => !selected.some((s) => s.name === f.name)) : [];
+  const missing = manifest ? (Object.values(manifest.files) as MFile[]).filter((f) => !selected.some((s) => sameFile(s.name, f.name))) : [];
 
   const publish = async () => {
     if (!manifest || missing.length) return;
@@ -185,8 +190,9 @@ export default function UpdatesModal({ licenses, onClose, notify }: Props) {
     setPublishing(true); setError('');
     try {
       for (const f of (Object.values(manifest.files) as MFile[])) {
-        const file = selected.find((s) => s.name === f.name)!;
-        await uploadUpdateFile(manifest.version, file, (p) => setProgress((x) => ({ ...x, [f.name]: p })));
+        const file = selected.find((s) => sameFile(s.name, f.name))!;
+        // با نامِ داخل manifest آپلود می‌شود (حتی اگر فایل روی دیسک نام دیگری دارد)
+        await uploadUpdateFile(manifest.version, file, (p) => setProgress((x) => ({ ...x, [f.name]: p })), f.name);
       }
       const r = await publishUpdate(manifest.raw, manifest.sig, target);
       if (!r.success) throw new Error(r.message);
@@ -239,7 +245,7 @@ export default function UpdatesModal({ licenses, onClose, notify }: Props) {
               </div>
               <div className="space-y-1">
                 {(Object.entries(manifest.files) as [string, MFile][]).map(([arch, f]) => {
-                  const has = selected.some((s) => s.name === f.name);
+                  const has = selected.some((s) => sameFile(s.name, f.name));
                   const p = progress[f.name];
                   return (
                     <div key={arch} className="flex items-center gap-2 text-[11px]">
@@ -251,7 +257,15 @@ export default function UpdatesModal({ licenses, onClose, notify }: Props) {
                   );
                 })}
               </div>
-              {missing.length > 0 && <div className="text-[11px] text-rose-400">این فایل‌ها انتخاب نشده‌اند: {missing.map((f) => f.name).join('، ')}</div>}
+              {missing.length > 0 && (
+                <div className="text-[11px] text-rose-400 space-y-1">
+                  <div>این فایل‌ها انتخاب نشده‌اند: <span dir="ltr" className="font-mono">{missing.map((f) => f.name).join('، ')}</span></div>
+                  <div className="text-slate-400">
+                    فایل‌هایی که انتخاب کرده‌اید: <span dir="ltr" className="font-mono">{selected.map((f) => f.name).join('، ')}</span>
+                  </div>
+                  <div className="text-slate-400">نام فایل نصب باید دقیقاً با نام داخل manifest یکی باشد و از همان اجرای «Release Update» (نه از بیلد معمولی exe) آمده باشد.</div>
+                </div>
+              )}
               <div className="text-[11px] text-slate-400">این آپدیت برای چه کسانی باشد؟</div>
               <TargetPicker licenses={licenses} value={target} onChange={setTarget} />
               <button

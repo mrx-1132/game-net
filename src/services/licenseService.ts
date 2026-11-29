@@ -381,10 +381,10 @@ export async function fetchUpdateReleases(): Promise<UpdateRelease[]> {
 }
 
 /** آپلود یک فایل نصب با نمایش درصد پیشرفت */
-export function uploadUpdateFile(version: string, file: File, onProgress: (pct: number) => void): Promise<void> {
+export function uploadUpdateFile(version: string, file: File, onProgress: (pct: number) => void, name: string = file.name): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    const q = `version=${encodeURIComponent(version)}&name=${encodeURIComponent(file.name)}`;
+    const q = `version=${encodeURIComponent(version)}&name=${encodeURIComponent(name)}`;
     xhr.open('POST', `${getLicenseApiBaseUrl()}/api/admin/updates/upload?${q}`);
     xhr.setRequestHeader('Authorization', `Bearer ${getStoredAdminToken() || ''}`);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');

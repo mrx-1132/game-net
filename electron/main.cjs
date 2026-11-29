@@ -95,8 +95,10 @@ function createWindow() {
 
   const showWindow = () => {
     if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isVisible()) return;
+    // اول maximize تا با خروج از تمام‌صفحه (F11) پنجره بزرگ‌شده برگردد، بعد تمام‌صفحه
     mainWindow.maximize();
     mainWindow.show();
+    mainWindow.setFullScreen(true);
   };
   mainWindow.once('ready-to-show', showWindow);
   // اگر ready-to-show نیامد (مثلاً مشکل گرافیک)، بعد از چند ثانیه به هر حال نشان بده
@@ -122,6 +124,14 @@ function createWindow() {
     if (r === 0) wc.reload(); else app.quit();
   });
   wc.on('console-message', (_e, level, message) => { if (level >= 3) log('renderer error', message); });
+
+  // F11: رفت و برگشت بین تمام‌صفحه و حالت پنجره‌ای (منوی برنامه حذف شده، پس خودمان می‌گیریم)
+  wc.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'F11') {
+      event.preventDefault();
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setFullScreen(!mainWindow.isFullScreen());
+    }
+  });
 
   mainWindow.loadFile(path.join(__dirname, '../dist/index.html')).catch((err) => log('loadFile failed', err));
 
