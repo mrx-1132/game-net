@@ -3,13 +3,46 @@ import {
   Play, Pause, RotateCcw, Plus, Receipt, LogOut, CheckCircle, 
   Terminal, ShieldAlert, Monitor, Circle, Flame, Trash2, Clock, Bell,
   XCircle, ArrowRightLeft, ChevronDown, ChevronUp, History, Sparkles,
-  User, Phone, X, CreditCard, Wallet, MoreVertical
+  User, Phone, X, CreditCard, Wallet, MoreVertical, ChevronLeft
 } from 'lucide-react';
 import { System, RateConfig, UserPermissions, CardReader, PartialPayment } from '../types';
 import { formatCurrency, formatDuration, getSessionMetrics, getGameplaySegments, toPersianDigits } from '../utils';
 import { playAlarmSound } from '../utils/alarmSound';
 import PartialPaymentModal from './PartialPaymentModal';
 import InvoiceReceiptModal, { InvoiceReceiptData } from './InvoiceReceiptModal';
+
+// ---------- آیتم‌های منوی «بیشتر» ----------
+type MoreTone = 'blue' | 'amber' | 'indigo' | 'emerald' | 'violet' | 'slate' | 'rose';
+const MORE_TILE: Record<MoreTone, string> = {
+  blue: 'bg-blue-500/10 text-blue-400 group-hover:bg-blue-500/20',
+  amber: 'bg-amber-500/10 text-amber-400 group-hover:bg-amber-500/20',
+  indigo: 'bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500/20',
+  emerald: 'bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500/20',
+  violet: 'bg-violet-500/10 text-violet-400 group-hover:bg-violet-500/20',
+  slate: 'bg-white/5 text-slate-400 group-hover:bg-white/10',
+  rose: 'bg-rose-500/10 text-rose-400 group-hover:bg-rose-500/20',
+};
+
+function MoreMenuItem({ icon, tone, label, onClick }: { icon: React.ReactNode; tone: MoreTone; label: string; onClick: () => void }) {
+  const danger = tone === 'rose';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group w-full flex items-center gap-3 px-2 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+        danger ? 'text-rose-400 hover:bg-rose-500/10 hover:text-rose-300' : 'text-slate-200 hover:bg-white/5 hover:text-white'
+      }`}
+    >
+      <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${MORE_TILE[tone]}`}>{icon}</span>
+      <span className="flex-1 text-right">{label}</span>
+      <ChevronLeft className="w-3.5 h-3.5 shrink-0 opacity-0 group-hover:opacity-60 translate-x-1 group-hover:translate-x-0 transition-all" />
+    </button>
+  );
+}
+
+function MoreMenuLabel({ children }: { children: React.ReactNode }) {
+  return <div className="px-2 pt-1.5 pb-1 text-[9px] font-black tracking-wide text-slate-500">{children}</div>;
+}
 
 interface SystemCardProps {
   key?: React.Key;
@@ -127,11 +160,16 @@ export default function SystemCard({
         setShowMoreMenu(false);
       }
     };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowMoreMenu(false);
+    };
     if (showMoreMenu) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEsc);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
     };
   }, [showMoreMenu]);
 
@@ -1033,76 +1071,26 @@ export default function SystemCard({
 
                 {/* More Menu Dropdown Content */}
                 {showMoreMenu && (
-                  <div className="absolute left-0 top-full mt-1.5 w-56 bg-surface-121620 border border-white/10 rounded-xl shadow-2xl p-1.5 z-50 space-y-1 text-right animate-in fade-in zoom-in-95 duration-100" dir="rtl">
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); onAddBuffet(system.id); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4 text-blue-400 shrink-0" />
-                      <span>ثبت سفارش بوفه (بوفه+)</span>
-                    </button>
-
+                  <div className="absolute left-0 top-full mt-2 w-64 bg-surface-121620 border border-white/10 rounded-2xl shadow-2xl shadow-black/50 p-2 z-50 text-right animate-in fade-in zoom-in-95 duration-100" dir="rtl">
+                    <MoreMenuLabel>سفارش و خدمات</MoreMenuLabel>
+                    <MoreMenuItem tone="blue" icon={<Plus className="w-4 h-4" />} label="ثبت سفارش بوفه (بوفه+)" onClick={() => { setShowMoreMenu(false); onAddBuffet(system.id); }} />
                     {onAddExtraService && (
-                      <button
-                        type="button"
-                        onClick={() => { setShowMoreMenu(false); onAddExtraService(system.id); }}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-                        <span>خدمات و تجهیزات جانبی (خدمات+)</span>
-                      </button>
+                      <MoreMenuItem tone="amber" icon={<Sparkles className="w-4 h-4" />} label="خدمات و تجهیزات جانبی (خدمات+)" onClick={() => { setShowMoreMenu(false); onAddExtraService(system.id); }} />
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); handleOpenCustomerEdit(); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <User className="w-4 h-4 text-indigo-400 shrink-0" />
-                      <span>ویرایش نام / شماره مشتری</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); setShowPartialPaymentModal(true); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>ثبت پرداخت بخشی / بیعانه</span>
-                    </button>
-
+                    <div className="h-px bg-white/5 my-1.5 mx-1"></div>
+                    <MoreMenuLabel>مشتری و حساب</MoreMenuLabel>
+                    <MoreMenuItem tone="indigo" icon={<User className="w-4 h-4" />} label="ویرایش نام / شماره مشتری" onClick={() => { setShowMoreMenu(false); handleOpenCustomerEdit(); }} />
+                    <MoreMenuItem tone="emerald" icon={<Wallet className="w-4 h-4" />} label="ثبت پرداخت بخشی / بیعانه" onClick={() => { setShowMoreMenu(false); setShowPartialPaymentModal(true); }} />
                     {onTransferSession && (
-                      <button
-                        type="button"
-                        onClick={() => { setShowMoreMenu(false); onTransferSession(system.id); }}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                      >
-                        <ArrowRightLeft className="w-4 h-4 text-indigo-400 shrink-0" />
-                        <span>انتقال حساب به سیستم دیگر</span>
-                      </button>
+                      <MoreMenuItem tone="violet" icon={<ArrowRightLeft className="w-4 h-4" />} label="انتقال حساب به سیستم دیگر" onClick={() => { setShowMoreMenu(false); onTransferSession(system.id); }} />
                     )}
 
-                    <div className="h-px bg-white/5 my-1"></div>
-
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); onResetSession(system.id); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-300 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <RotateCcw className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span>ریست تایمر از صفر</span>
-                    </button>
-
+                    <div className="h-px bg-white/5 my-1.5 mx-1"></div>
+                    <MoreMenuLabel>جلسه</MoreMenuLabel>
+                    <MoreMenuItem tone="slate" icon={<RotateCcw className="w-4 h-4" />} label="ریست تایمر از صفر" onClick={() => { setShowMoreMenu(false); onResetSession(system.id); }} />
                     {onCancelSession && (
-                      <button
-                        type="button"
-                        onClick={() => { setShowMoreMenu(false); onCancelSession(system.id); }}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-rose-500/10 text-rose-400 hover:text-rose-300 rounded-lg text-xs font-bold transition-all cursor-pointer"
-                      >
-                        <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                        <span>انصراف بدون پرداخت (لغو جلسه)</span>
-                      </button>
+                      <MoreMenuItem tone="rose" icon={<XCircle className="w-4 h-4" />} label="انصراف بدون پرداخت (لغو جلسه)" onClick={() => { setShowMoreMenu(false); onCancelSession(system.id); }} />
                     )}
                   </div>
                 )}
@@ -2006,7 +1994,7 @@ export default function SystemCard({
             </button>
 
             {/* More Options Dropdown Button */}
-            <div className="relative">
+            <div className="relative" ref={moreMenuRef}>
               <button
                 type="button"
                 onClick={() => setShowMoreMenu(!showMoreMenu)}
@@ -2019,79 +2007,29 @@ export default function SystemCard({
 
               {/* More Menu Dropdown Content */}
               {showMoreMenu && (
-                <div className="absolute left-0 bottom-full mb-1.5 w-60 bg-surface-121620 border border-white/10 rounded-xl shadow-2xl p-1.5 z-50 space-y-1 text-right animate-in fade-in zoom-in-95 duration-100" dir="rtl">
-                  <button
-                    type="button"
-                    onClick={() => { setShowMoreMenu(false); onAddBuffet(system.id); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4 text-blue-400 shrink-0" />
-                    <span>ثبت سفارش بوفه (بوفه+)</span>
-                  </button>
+                  <div className="absolute left-0 bottom-full mb-2 w-64 bg-surface-121620 border border-white/10 rounded-2xl shadow-2xl shadow-black/50 p-2 z-50 text-right animate-in fade-in zoom-in-95 duration-100" dir="rtl">
+                    <MoreMenuLabel>سفارش و خدمات</MoreMenuLabel>
+                    <MoreMenuItem tone="blue" icon={<Plus className="w-4 h-4" />} label="ثبت سفارش بوفه (بوفه+)" onClick={() => { setShowMoreMenu(false); onAddBuffet(system.id); }} />
+                    {onAddExtraService && (
+                      <MoreMenuItem tone="amber" icon={<Sparkles className="w-4 h-4" />} label="خدمات و تجهیزات جانبی (خدمات+)" onClick={() => { setShowMoreMenu(false); onAddExtraService(system.id); }} />
+                    )}
 
-                  {onAddExtraService && (
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); onAddExtraService(system.id); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-                      <span>خدمات و تجهیزات جانبی (خدمات+)</span>
-                    </button>
-                  )}
+                    <div className="h-px bg-white/5 my-1.5 mx-1"></div>
+                    <MoreMenuLabel>مشتری و حساب</MoreMenuLabel>
+                    <MoreMenuItem tone="indigo" icon={<User className="w-4 h-4" />} label="ویرایش نام / شماره مشتری" onClick={() => { setShowMoreMenu(false); handleOpenCustomerEdit(); }} />
+                    <MoreMenuItem tone="emerald" icon={<Wallet className="w-4 h-4" />} label="ثبت پرداخت بخشی / بیعانه" onClick={() => { setShowMoreMenu(false); setShowPartialPaymentModal(true); }} />
+                    {onTransferSession && (
+                      <MoreMenuItem tone="violet" icon={<ArrowRightLeft className="w-4 h-4" />} label="انتقال حساب به سیستم دیگر" onClick={() => { setShowMoreMenu(false); onTransferSession(system.id); }} />
+                    )}
 
-                  <button
-                    type="button"
-                    onClick={() => { setShowMoreMenu(false); handleOpenCustomerEdit(); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                  >
-                    <User className="w-4 h-4 text-indigo-400 shrink-0" />
-                    <span>ویرایش نام / شماره مشتری</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => { setShowMoreMenu(false); setShowPartialPaymentModal(true); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                  >
-                    <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>ثبت پرداخت بخشی / بیعانه</span>
-                  </button>
-
-                  {onTransferSession && (
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); onTransferSession(system.id); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <ArrowRightLeft className="w-4 h-4 text-indigo-400 shrink-0" />
-                      <span>انتقال حساب به سیستم دیگر</span>
-                    </button>
-                  )}
-
-                  <div className="h-px bg-white/5 my-1"></div>
-
-                  <button
-                    type="button"
-                    onClick={() => { setShowMoreMenu(false); onResetSession(system.id); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-white/5 text-slate-300 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>ریست تایمر از صفر</span>
-                  </button>
-
-                  {onCancelSession && (
-                    <button
-                      type="button"
-                      onClick={() => { setShowMoreMenu(false); onCancelSession(system.id); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 hover:bg-rose-500/10 text-rose-400 hover:text-rose-300 rounded-lg text-xs font-bold transition-all cursor-pointer"
-                    >
-                      <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                      <span>انصراف بدون پرداخت (لغو جلسه)</span>
-                    </button>
-                  )}
-                </div>
-              )}
+                    <div className="h-px bg-white/5 my-1.5 mx-1"></div>
+                    <MoreMenuLabel>جلسه</MoreMenuLabel>
+                    <MoreMenuItem tone="slate" icon={<RotateCcw className="w-4 h-4" />} label="ریست تایمر از صفر" onClick={() => { setShowMoreMenu(false); onResetSession(system.id); }} />
+                    {onCancelSession && (
+                      <MoreMenuItem tone="rose" icon={<XCircle className="w-4 h-4" />} label="انصراف بدون پرداخت (لغو جلسه)" onClick={() => { setShowMoreMenu(false); onCancelSession(system.id); }} />
+                    )}
+                  </div>
+                )}
             </div>
           </div>
         ) : system.status === 'free' ? (
