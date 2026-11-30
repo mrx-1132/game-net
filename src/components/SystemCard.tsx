@@ -482,37 +482,37 @@ export default function SystemCard({
 
     return (
       <div 
-        className={`relative flex flex-col border transition-all duration-300 ${s.container} ${
+        className={`relative flex flex-col border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_10px_30px_-16px_rgba(0,0,0,0.7)] transition-all duration-300 ${s.container} ${
           isActive
             ? isPaused
-              ? 'bg-surface-151921 border-amber-500/30'
+              ? 'bg-surface-151921 border-amber-500/30 ring-1 ring-amber-500/10 bg-gradient-to-b from-amber-500/[0.07] via-transparent via-40% to-transparent'
               : isLimitReached
                 ? 'bg-surface-181115 border-rose-500/60 ring-2 ring-rose-500/30 animate-pulse'
-                : 'bg-surface-151921 border-blue-500/30 ring-1 ring-blue-500/10'
+                : 'bg-surface-151921 border-blue-500/30 ring-1 ring-blue-500/10 bg-gradient-to-b from-blue-500/[0.09] via-transparent via-40% to-transparent'
             : system.status === 'inactive'
               ? 'bg-surface-151921/60 border-white/5 opacity-50 grayscale text-slate-500'
-              : 'bg-surface-151921 border-white/5 hover:border-white/10'
+              : 'bg-surface-151921 border-white/[0.07] hover:border-emerald-500/30 hover:shadow-[0_0_24px_-12px_rgba(45,212,167,0.45)] bg-gradient-to-b from-emerald-500/[0.05] via-transparent via-40% to-transparent'
         }`}
         id={`system-card-${system.id}`}
         dir="rtl"
       >
         <div className="flex flex-col lg:flex-row items-center justify-between w-full gap-4">
         {/* Dynamic Left status indicator border */}
-        <div className={`absolute top-0 bottom-0 right-0 w-1 rounded-r-2xl ${
+        <div className={`absolute top-0 bottom-0 right-0 w-[3px] rounded-r-2xl bg-gradient-to-b ${
           isActive 
             ? isPaused 
-              ? 'bg-amber-500' 
+              ? 'from-amber-400 to-amber-600' 
               : isLimitReached 
-                ? 'bg-rose-500 animate-pulse' 
-                : 'bg-blue-500' 
+                ? 'from-rose-400 to-rose-600 animate-pulse' 
+                : 'from-blue-400 to-indigo-500' 
             : system.status === 'free' 
-              ? 'bg-emerald-500' 
-              : 'bg-slate-700'
+              ? 'from-emerald-400 to-teal-500' 
+              : 'from-slate-600 to-slate-700'
         }`} />
 
         {/* 1. Device Info Column */}
         <div className="flex items-center gap-3 w-full lg:w-1/4 pr-2">
-          <div className={`bg-surface-0b0e14 border border-white/5 shrink-0 ${s.iconBox}`}>
+          <div className={`bg-black/30 border border-white/[0.08] shadow-inner shrink-0 ${s.iconBox}`}>
             <Monitor className={`${s.iconSize} ${
               isActive ? (isPaused ? 'text-amber-500' : 'text-accent') : system.status === 'free' ? 'text-emerald-500' : 'text-slate-600'
             }`} />
@@ -909,7 +909,7 @@ export default function SystemCard({
                 setIsEditingTime(true);
               }
             }}
-            className={`w-full lg:w-auto flex items-center justify-between lg:justify-center lg:flex-col bg-surface-0b0e14 border border-white/10 hover:border-blue-500/50 rounded-xl relative group transition-all duration-200 ${isActive ? 'cursor-pointer' : ''} ${s.timerBox}`}
+            className={`w-full lg:w-auto flex items-center justify-between lg:justify-center lg:flex-col bg-black/30 border border-white/[0.08] shadow-inner hover:border-blue-500/50 rounded-xl relative group transition-all duration-200 ${isActive ? 'cursor-pointer' : ''} ${s.timerBox}`}
             title={isActive ? "برای ویرایش دستی زمان بازی کلیک کنید" : ""}
           >
             <div className="flex items-center gap-1.5">
@@ -1101,7 +1101,7 @@ export default function SystemCard({
               <button
                 type="button"
                 onClick={() => onStartSession(system.id)}
-                className={`bg-accent/10 text-accent border border-accent/25 hover:bg-accent hover:text-[#05221a] flex items-center transition-all cursor-pointer ${s.btn}`}
+                className={`bg-accent/10 text-accent border border-accent/25 hover:bg-accent hover:text-[#05221a] hover:shadow-[0_0_18px_-4px_rgba(45,212,167,0.55)] flex items-center transition-all cursor-pointer ${s.btn}`}
               >
                 <Play className={`fill-current ${s.btnIcon}`} />
                 <span>شروع بازی</span>
@@ -1297,32 +1297,32 @@ export default function SystemCard({
 
   return (
     <div 
-      className={`relative flex flex-col justify-between border shadow-lg transition-all duration-300 ${g.container} ${
+      className={`relative flex flex-col justify-between border shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_10px_30px_-16px_rgba(0,0,0,0.7)] transition-all duration-300 ${g.container} ${
         isActive
           ? isPaused
-            ? 'bg-surface-151921 border-amber-500/30'
+            ? 'bg-surface-151921 border-amber-500/30 ring-1 ring-amber-500/10 bg-gradient-to-b from-amber-500/[0.07] via-transparent via-40% to-transparent'
             : isLimitReached
               ? 'bg-surface-181115 border-rose-500/60 ring-2 ring-rose-500/30 animate-pulse'
-              : 'bg-surface-151921 border-blue-500/30 ring-1 ring-blue-500/10'
+              : 'bg-surface-151921 border-blue-500/30 ring-1 ring-blue-500/10 bg-gradient-to-b from-blue-500/[0.09] via-transparent via-40% to-transparent'
           : system.status === 'inactive'
             ? 'bg-surface-151921/60 border-white/5 opacity-50 grayscale text-slate-500'
-            : 'bg-surface-151921 border-white/5 hover:border-white/10'
+            : 'bg-surface-151921 border-white/[0.07] hover:border-emerald-500/30 hover:shadow-[0_0_24px_-12px_rgba(45,212,167,0.45)] bg-gradient-to-b from-emerald-500/[0.05] via-transparent via-40% to-transparent'
       }`}
       id={`system-card-${system.id}`}
       dir="rtl"
     >
       {/* Dynamic Status bar wrapper */}
-      <div className="absolute top-0 right-0 left-0 h-1 flex rounded-t-[inherit] overflow-hidden">
+      <div className="absolute top-0 right-0 left-0 h-[3px] flex rounded-t-[inherit] overflow-hidden">
         {isActive ? (
           isPaused ? (
-            <div className="bg-amber-500 w-full h-full animate-pulse"></div>
+            <div className="bg-gradient-to-l from-amber-400 to-amber-600 w-full h-full animate-pulse"></div>
           ) : isLimitReached ? (
-            <div className="bg-rose-500 w-full h-full animate-pulse"></div>
+            <div className="bg-gradient-to-l from-rose-400 to-rose-600 w-full h-full animate-pulse"></div>
           ) : (
-            <div className="bg-blue-500 w-full h-full animate-pulse"></div>
+            <div className="bg-gradient-to-l from-blue-400 to-indigo-500 w-full h-full"></div>
           )
         ) : system.status === 'free' ? (
-          <div className="bg-emerald-500 w-full h-full opacity-60"></div>
+          <div className="bg-gradient-to-l from-emerald-400 to-teal-500 w-full h-full opacity-70"></div>
         ) : (
           <div className="bg-slate-700 w-full h-full opacity-30"></div>
         )}
@@ -1611,7 +1611,7 @@ export default function SystemCard({
           )}
 
           {/* Console Type Icon graphic */}
-          <div className={`bg-surface-0b0e14 border border-white/5 ${g.iconBox}`}>
+          <div className={`bg-black/30 border border-white/[0.08] shadow-inner ${g.iconBox}`}>
             <Monitor className={`${g.iconSize} ${
               isActive ? (isPaused ? 'text-amber-500' : isLimitReached ? 'text-rose-500 animate-pulse' : 'text-accent') : system.status === 'free' ? 'text-emerald-500' : 'text-slate-600'
             }`} />
@@ -1620,7 +1620,7 @@ export default function SystemCard({
       </div>
 
       {/* Card Content & Timer area */}
-      <div className={`border-white/5 bg-surface-0b0e14/40 ${g.contentPadding}`}>
+      <div className={`border-white/[0.06] bg-black/20 ${g.contentPadding}`}>
         {isActive && system.activeSession ? (
           <div className={`w-full ${g.contentSpacing}`}>
             {/* Players Controller count badge */}
@@ -1709,7 +1709,7 @@ export default function SystemCard({
                   setTempMinutes(Math.round(metrics.elapsedMs / 60000).toString());
                   setIsEditingTime(true);
                 }}
-                className={`flex flex-col items-center bg-surface-0b0e14 border border-white/10 relative overflow-hidden group transition-all hover:bg-surface-0f1219 hover:border-blue-500/50 cursor-pointer ${g.timerBox}`}
+                className={`flex flex-col items-center bg-black/30 border border-white/[0.08] shadow-inner relative overflow-hidden group transition-all hover:bg-surface-0f1219 hover:border-blue-500/50 cursor-pointer ${g.timerBox}`}
                 title="برای ویرایش دستی زمان بازی کلیک کنید"
               >
                 <div className="flex items-center gap-1.5 justify-center w-full">
@@ -1721,7 +1721,7 @@ export default function SystemCard({
                     ✎ ویرایش
                   </span>
                 </div>
-                <span className={`font-mono text-slate-100 py-0.5 animate-pulse group-hover:text-blue-400 ${g.timerVal} transition-colors`}>
+                <span className={`font-mono text-slate-50 py-0.5 tabular-nums drop-shadow-[0_0_10px_rgba(96,165,250,0.25)] group-hover:text-blue-400 ${g.timerVal} transition-colors`}>
                   {formatDuration(metrics.elapsedMs)}
                 </span>
                 <div className="absolute inset-0 bg-surface-0e121c opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl">
@@ -1839,7 +1839,7 @@ export default function SystemCard({
             )}
 
             {/* Live Financial Cost Progress Bar */}
-            <div className={`bg-surface-0b0e14/30 border border-white/5 ${g.financialBoxPadding} ${g.financialBoxSpacing}`}>
+            <div className={`bg-white/[0.03] border border-white/[0.06] ${g.financialBoxPadding} ${g.financialBoxSpacing}`}>
               <div className="flex justify-between items-center text-slate-400">
                 <span>هزینه زمان بازی:</span>
                 <span className="font-mono text-slate-200 font-semibold">{formatCurrency(metrics.gamePlayCost)}</span>
@@ -1919,10 +1919,15 @@ export default function SystemCard({
             </div>
           </div>
         ) : (
-          <div className="text-center py-6 text-slate-500 text-xs space-y-2">
-            <p className="font-medium">آماده ثبت شروع بازی جدید</p>
+          <div className="flex flex-col items-center text-center py-6 text-slate-500 text-xs gap-2">
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center border ${
+              system.status === 'free' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-white/5 border-white/10 text-slate-500'
+            }`}>
+              <Play className="w-4 h-4 fill-current" />
+            </div>
+            <p className="font-medium text-slate-400">آماده ثبت شروع بازی جدید</p>
             {system.status === 'free' && (
-              <p className="text-[9px] text-slate-650 max-w-[200px] mx-auto leading-relaxed">
+              <p className="text-[9px] text-slate-500 max-w-[200px] mx-auto leading-relaxed">
                 روی دکمه شروع کلیک کنید تا جلسه بازی با نرخ اختصاصی سیستم آغاز شود.
               </p>
             )}
@@ -1957,7 +1962,7 @@ export default function SystemCard({
       </div>
 
       {/* Card Footer Actions */}
-      <div className={`bg-surface-0b0e14/50 flex flex-col ${g.footerPadding}`}>
+      <div className={`bg-black/25 flex flex-col rounded-b-[inherit] ${g.footerPadding}`}>
         {isActive ? (
           <div className="flex items-center gap-1.5 w-full relative">
             {/* Play / Pause */}
@@ -2037,7 +2042,7 @@ export default function SystemCard({
             <button
               type="button"
               onClick={() => onStartSession(system.id)}
-              className={`bg-accent/10 text-accent border border-accent/25 hover:bg-accent hover:text-[#05221a] rounded-xl transition-all font-bold active:scale-[0.97] flex items-center justify-center cursor-pointer ${g.btnUpper}`}
+              className={`bg-accent/10 text-accent border border-accent/25 hover:bg-accent hover:text-[#05221a] hover:shadow-[0_0_18px_-4px_rgba(45,212,167,0.55)] rounded-xl transition-all font-bold active:scale-[0.97] flex items-center justify-center cursor-pointer ${g.btnUpper}`}
             >
               <Play className={`fill-current ${g.btnIcon}`} />
               شروع بازی
