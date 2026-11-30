@@ -16,6 +16,7 @@ import { getSmsApiKey, setSmsApiKey, getSmsCredit, sendDirectSms, DEFAULT_SMS_AP
 import { sendTelegramMessage } from '../services/telegramService';
 import LogoUploadModal from './LogoUploadModal';
 import RemoteAccessPanel from './RemoteAccessPanel';
+import FontSettingsCard from './FontSettingsCard';
 import { UpdateStatusRow } from './UpdateBanner';
 
 interface SettingsTabProps {
@@ -1198,6 +1199,9 @@ export default function SettingsTab({
           </div>
         )}
       </div>
+
+      {/* 2.6 App font (custom font per customer) */}
+      <FontSettingsCard />
 
       {/* Modal for uploading/updating the Logo */}
       <LogoUploadModal

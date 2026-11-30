@@ -222,13 +222,18 @@ export default function LicensingPortal({
           </div>
         ) : showLockScreen ? (
           <div className="min-h-screen bg-surface-07090e flex items-center justify-center p-4 relative overflow-hidden">
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -top-24 -left-24 w-[28rem] h-[28rem] bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-32 -right-24 w-[30rem] h-[30rem] bg-violet-600/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="w-full max-w-md bg-surface-0f131a border border-white/10 rounded-3xl shadow-2xl overflow-hidden relative z-10 p-6 space-y-6">
-              <div className="text-center space-y-2">
-                <img src={defaultLogo} alt="GameNet" className="w-16 h-16 rounded-2xl mx-auto mb-1 shadow-lg shadow-black/30" />
-                <h2 className="text-lg font-black text-white">فعال‌سازی اشتراک گیم‌نت</h2>
+            <div className="w-full max-w-md bg-surface-0f131a/85 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl shadow-black/50 overflow-hidden relative z-10 p-7 space-y-6">
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-indigo-500 via-violet-500 to-sky-400" />
+              <div className="text-center space-y-2.5 pt-1">
+                <div className="relative w-20 h-20 mx-auto mb-1">
+                  <div className="absolute inset-0 rounded-3xl bg-indigo-500/30 blur-xl" />
+                  <img src={defaultLogo} alt="GameNet" className="relative w-20 h-20 rounded-3xl ring-2 ring-white/10 shadow-xl shadow-indigo-900/40" />
+                </div>
+                <h2 className="text-xl font-black text-white">فعال‌سازی اشتراک گیم‌نت</h2>
                 <p className="text-[11px] text-slate-400 leading-relaxed max-w-sm mx-auto">
                   برای اولین بار، با نام کاربری و رمزی که از پشتیبانی گرفته‌اید وارد شوید. بعد از آن برنامه بدون اینترنت هم کار می‌کند و هر چند روز یک بار خودکار تمدید می‌شود.
                 </p>
@@ -294,7 +299,7 @@ export default function LicensingPortal({
                   <div className="space-y-1">
                     <label className="text-[10px] text-slate-400 font-bold block">نام کاربری اشتراک:</label>
                     <div className="relative">
-                      <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                      <User className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400/70 pointer-events-none" />
                       <input
                         type="text"
                         dir="ltr"
@@ -302,7 +307,7 @@ export default function LicensingPortal({
                         autoComplete="username"
                         value={loginUsername}
                         onChange={(e) => setLoginUsername(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-white/10 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono text-xs text-left"
+                        className="w-full pl-11 pr-4 py-3 bg-slate-950/70 border border-white/10 hover:border-white/20 rounded-2xl text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-all font-mono text-xs text-left"
                       />
                     </div>
                   </div>
@@ -313,7 +318,7 @@ export default function LicensingPortal({
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 z-10"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400/70 hover:text-indigo-300 z-10 cursor-pointer"
                         aria-label={showPassword ? 'پنهان کردن رمز' : 'نمایش رمز'}
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -326,7 +331,7 @@ export default function LicensingPortal({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-white/10 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono text-xs text-left"
+                        className="w-full pl-11 pr-4 py-3 bg-slate-950/70 border border-white/10 hover:border-white/20 rounded-2xl text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-all font-mono text-xs text-left"
                       />
                     </div>
                   </div>
@@ -344,7 +349,7 @@ export default function LicensingPortal({
                   <button
                     type="submit"
                     disabled={isSubmittingLogin}
-                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 disabled:opacity-70 text-white font-extrabold rounded-xl transition-all duration-200 cursor-pointer text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-950/40"
+                    className="w-full py-3.5 bg-gradient-to-l from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-70 text-white font-extrabold rounded-2xl transition-all duration-200 cursor-pointer text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0"
                   >
                     {isSubmittingLogin ? (
                       <>
