@@ -21,3 +21,5 @@ backups/
 
 # local package-manager lockfile (project uses bun.lock)
 package-lock.json
+"admin-override-key/" 
+"recovery-key/" 
