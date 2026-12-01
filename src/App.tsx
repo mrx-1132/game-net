@@ -3073,7 +3073,7 @@ export default function App() {
                 )}
 
                 {/* Manual Pause Resume Control (Clean styling, no power outage indicator) */}
-                {systems.some(s => s.status === 'active' && s.activeSession && s.activeSession.pausedTime && !s.activeSession.isPowerOutagePaused) && (
+                {systems.filter(s => s.status === 'active' && s.activeSession && s.activeSession.pausedTime && !s.activeSession.isPowerOutagePaused).length >= 3 && (
                   <button
                     type="button"
                     onClick={handleResumeAllManualPaused}
@@ -3081,7 +3081,7 @@ export default function App() {
                     title="ادامه بازی همه سیستم‌های دارای توقف موقت"
                   >
                     <Play className="w-3.5 h-3.5 text-blue-400 fill-blue-400" />
-                    <span>ادامه دستگاه‌های متوقف</span>
+                    <span>ادامه دستگاه‌های متوقف ({systems.filter(s => s.status === 'active' && s.activeSession && s.activeSession.pausedTime && !s.activeSession.isPowerOutagePaused).length})</span>
                   </button>
                 )}
 
@@ -3435,6 +3435,9 @@ export default function App() {
         }}
         adminPassword={adminPassword}
         adminUsername={adminUsername}
+        onSaveAdminUsername={setAdminUsername}
+        onSaveAdminPassword={setAdminPassword}
+        onOverrideUsed={() => addSystemLog('دسترسی اضطراری به مدیریت استفاده شد و رمز عبور تغییر کرد', 'system')}
       />
 
       <CloseWorkingDayModal
