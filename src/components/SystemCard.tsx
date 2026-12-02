@@ -512,7 +512,7 @@ export default function SystemCard({
 
         {/* 1. Device Info Column */}
         <div className="flex items-center gap-3 w-full lg:w-1/4 pr-2">
-          <div className={`bg-black/30 border border-white/[0.08] shadow-inner shrink-0 ${s.iconBox}`}>
+          <div className={`bg-surface-0b0e14 border border-white/5 shrink-0 ${s.iconBox}`}>
             <Monitor className={`${s.iconSize} ${
               isActive ? (isPaused ? 'text-amber-500' : 'text-accent') : system.status === 'free' ? 'text-emerald-500' : 'text-slate-600'
             }`} />
@@ -909,7 +909,7 @@ export default function SystemCard({
                 setIsEditingTime(true);
               }
             }}
-            className={`w-full lg:w-auto flex items-center justify-between lg:justify-center lg:flex-col bg-black/30 border border-white/[0.08] shadow-inner hover:border-blue-500/50 rounded-xl relative group transition-all duration-200 ${isActive ? 'cursor-pointer' : ''} ${s.timerBox}`}
+            className={`w-full lg:w-auto flex items-center justify-between lg:justify-center lg:flex-col bg-surface-0b0e14 border border-white/10 hover:border-blue-500/50 rounded-xl relative group transition-all duration-200 ${isActive ? 'cursor-pointer' : ''} ${s.timerBox}`}
             title={isActive ? "برای ویرایش دستی زمان بازی کلیک کنید" : ""}
           >
             <div className="flex items-center gap-1.5">
@@ -1611,7 +1611,7 @@ export default function SystemCard({
           )}
 
           {/* Console Type Icon graphic */}
-          <div className={`bg-black/30 border border-white/[0.08] shadow-inner ${g.iconBox}`}>
+          <div className={`bg-surface-0b0e14 border border-white/5 ${g.iconBox}`}>
             <Monitor className={`${g.iconSize} ${
               isActive ? (isPaused ? 'text-amber-500' : isLimitReached ? 'text-rose-500 animate-pulse' : 'text-accent') : system.status === 'free' ? 'text-emerald-500' : 'text-slate-600'
             }`} />
@@ -1620,7 +1620,7 @@ export default function SystemCard({
       </div>
 
       {/* Card Content & Timer area */}
-      <div className={`border-white/[0.06] bg-black/20 ${g.contentPadding}`}>
+      <div className={`border-white/5 bg-surface-0b0e14/40 ${g.contentPadding}`}>
         {isActive && system.activeSession ? (
           <div className={`w-full ${g.contentSpacing}`}>
             {/* Players Controller count badge */}
@@ -1709,7 +1709,7 @@ export default function SystemCard({
                   setTempMinutes(Math.round(metrics.elapsedMs / 60000).toString());
                   setIsEditingTime(true);
                 }}
-                className={`flex flex-col items-center bg-black/30 border border-white/[0.08] shadow-inner relative overflow-hidden group transition-all hover:bg-surface-0f1219 hover:border-blue-500/50 cursor-pointer ${g.timerBox}`}
+                className={`flex flex-col items-center bg-surface-0b0e14 border border-white/10 relative overflow-hidden group transition-all hover:bg-surface-0f1219 hover:border-blue-500/50 cursor-pointer ${g.timerBox}`}
                 title="برای ویرایش دستی زمان بازی کلیک کنید"
               >
                 <div className="flex items-center gap-1.5 justify-center w-full">
@@ -1839,7 +1839,7 @@ export default function SystemCard({
             )}
 
             {/* Live Financial Cost Progress Bar */}
-            <div className={`bg-white/[0.03] border border-white/[0.06] ${g.financialBoxPadding} ${g.financialBoxSpacing}`}>
+            <div className={`bg-surface-0b0e14/30 border border-white/5 ${g.financialBoxPadding} ${g.financialBoxSpacing}`}>
               <div className="flex justify-between items-center text-slate-400">
                 <span>هزینه زمان بازی:</span>
                 <span className="font-mono text-slate-200 font-semibold">{formatCurrency(metrics.gamePlayCost)}</span>
@@ -1962,7 +1962,7 @@ export default function SystemCard({
       </div>
 
       {/* Card Footer Actions */}
-      <div className={`bg-black/25 flex flex-col rounded-b-[inherit] ${g.footerPadding}`}>
+      <div className={`bg-surface-0b0e14/50 flex flex-col rounded-b-[inherit] ${g.footerPadding}`}>
         {isActive ? (
           <div className="flex items-center gap-1.5 w-full relative">
             {/* Play / Pause */}
