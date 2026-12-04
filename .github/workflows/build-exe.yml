@@ -1,12 +1,11 @@
 name: Build Windows EXE (GameNet Manager)
 
-# با هر push فقط exe را می‌سازد و برای تست به‌عنوان «Artifact» همان اجرا نگه می‌دارد (۷ روز)؛
-# شماره‌ی نسخه برای این بیلدهای خودکار عوض نمی‌شود و چیزی در بخش Releases منتشر نمی‌شود.
-# - ساخت نسخه‌ی رسمی (با شماره‌ی جدید و انتشار در Releases) فقط دستی است:
-#   تب Actions ← این workflow ← Run workflow (می‌توانید نسخه را هم دستی وارد کنید، یا خالی بگذارید تا خودکار محاسبه شود)
-# - نسخه‌ی خودکار: major.minor از version.json + patch (تعداد کامیت‌ها از آخرین تغییر version.json)
+# با هر تغییر در کد برنامه ویندوز، نسخه exe را می‌سازد و در بخش Releases می‌گذارد.
+# - خودکار: push به main یا feature/secure-licensing (به‌جز تغییرات پوشه mobile)
+# - نسخه: major.minor از version.json + patch خودکار (با هر کامیت یکی بالا می‌رود: 1.2.1، 1.2.2، ...)
 #   برای آپدیت بزرگ (مثلاً 1.3) فقط minor را در version.json عوض کن؛ patch دوباره از 0 شروع می‌شود.
-# خروجی رسمی: GameNet-Manager-Setup-<نسخه>.exe (نصب) و GameNet-Manager-Portable-<نسخه>.exe (بدون نصب)
+# - دستی: تب Actions ← Run workflow (با امکان تعیین نسخه)
+# خروجی: GameNet-Manager-Setup-<نسخه>.exe (نصب) و GameNet-Manager-Portable-<نسخه>.exe (بدون نصب)
 
 on:
   workflow_dispatch:
@@ -71,34 +70,11 @@ jobs:
           test -f dist/index.html
 
       - name: پکیج ویندوز
-        # بیلد خودکار (push، برای تست سریع): فقط نصب‌شونده‌ی x64 (حدود ۷۰ مگابایت) تا Artifact سنگین نشود.
-        # اجرای دستی (انتشار واقعی): همان ۴ فایل کامل مثل قبل (نصب‌شونده و portable، x64 و ia32).
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            npx electron-builder --win --publish never
-          else
-            npx electron-builder --win nsis --x64 --publish never
-          fi
+        run: npx electron-builder --win --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # اجرای خودکار (push): فقط فایل exe (همان نصب‌شونده‌ی x64) را به‌عنوان Artifact همین اجرا نگه می‌دارد،
-      # بدون شماره‌ی نسخه و بدون Release. از تب Actions روی این اجرا بزنید؛ پایین صفحه بخش Artifacts.
-      - name: آپلود Artifact (فقط برای تست، بدون Release)
-        if: github.event_name != 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: gamenet-windows-exe-${{ github.sha }}
-          path: |
-            dist-electron/*.exe
-            dist-electron/*.yml
-          retention-days: 7
-          if-no-files-found: error
-
-      # اجرای دستی (Run workflow): همین نسخه را به‌عنوان یک Release رسمی با شماره‌ی نسخه منتشر می‌کند.
-      - name: آپلود در Releases (فقط اجرای دستی)
-        if: github.event_name == 'workflow_dispatch'
+      - name: آپلود در Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.APP_VERSION }}
