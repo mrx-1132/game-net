@@ -808,9 +808,10 @@ export default function App() {
       const sess = sys.activeSession!;
       const metrics = getSessionMetrics(sess, rates[sys.type]);
       const accumulatedGameplayCost = metrics.gamePlayCost;
-      const currentElapsedMs = metrics.elapsedMs;
       const totalDurationMinutesSoFar = metrics.durationMinutes;
-      const totalElapsedMsSoFar = currentElapsedMs + (sess.previousElapsedMs || 0);
+      // metrics.elapsedMs از قبل شامل previousElapsedMs است (داخل getSessionMetrics یک‌بار اضافه می‌شود)،
+      // پس اینجا نباید previousElapsedMs دوباره رویش جمع شود؛ وگرنه با هر انتقال، زمان دوبرابر می‌شود.
+      const totalElapsedMsSoFar = metrics.elapsedMs;
 
       const nowISO = new Date().toISOString();
 
@@ -3435,9 +3436,6 @@ export default function App() {
         }}
         adminPassword={adminPassword}
         adminUsername={adminUsername}
-        onSaveAdminUsername={setAdminUsername}
-        onSaveAdminPassword={setAdminPassword}
-        onOverrideUsed={() => addSystemLog('دسترسی اضطراری به مدیریت استفاده شد و رمز عبور تغییر کرد', 'system')}
       />
 
       <CloseWorkingDayModal
