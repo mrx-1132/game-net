@@ -6,6 +6,9 @@ name: Build Windows EXE (GameNet Manager)
 #   برای آپدیت بزرگ (مثلاً 1.3) فقط minor را در version.json عوض کن؛ patch دوباره از 0 شروع می‌شود.
 # - دستی: تب Actions ← Run workflow (با امکان تعیین نسخه)
 # خروجی: GameNet-Manager-Setup-<نسخه>.exe (نصب) و GameNet-Manager-Portable-<نسخه>.exe (بدون نصب)
+# - اگر Secret به اسم UPDATE_SIGNING_PRIVATE_KEY تنظیم و با electron/update-public.pem جفت باشد،
+#   manifest.json و manifest.sig هم خودکار ساخته و امضا می‌شوند و همراه exeها در همین Release می‌آیند
+#   (برای آپلود مستقیم در پنل لایسنس‌سرور). اگر کلید تنظیم نشده باشد، فقط هشدار می‌دهد و بقیه‌ی بیلد ادامه پیدا می‌کند.
 
 on:
   workflow_dispatch:
@@ -74,6 +77,28 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # اختیاری: اگر کلید امضای آپدیت تنظیم شده باشد، manifest.json/manifest.sig هم ساخته می‌شوند.
+      # در صورت نبودن یا نادرست‌بودن کلید، فقط هشدار می‌دهد و خطا نمی‌دهد (بیلد exe ادامه پیدا می‌کند).
+      - name: ساخت و امضای manifest (اختیاری)
+        shell: bash
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_SIGNING_PRIVATE_KEY }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$UPDATE_KEY" ]; then
+            echo "::warning::Secret به اسم UPDATE_SIGNING_PRIVATE_KEY تنظیم نشده؛ manifest.json/manifest.sig ساخته نمی‌شوند."
+            exit 0
+          fi
+          mkdir -p update-signing
+          printf '%s\n' "$UPDATE_KEY" > update-signing/update-private.pem
+          if ! node scripts/check-update-key.mjs; then
+            echo "::warning::کلید امضای آپدیت با electron/update-public.pem یکی نیست؛ manifest ساخته نمی‌شود."
+            rm -rf update-signing
+            exit 0
+          fi
+          node scripts/generate-manifest.mjs "$APP_VERSION" "$NOTES"
+          rm -rf update-signing
+
       - name: آپلود در Releases
         uses: softprops/action-gh-release@v2
         with:
@@ -82,6 +107,8 @@ jobs:
           files: |
             dist-electron/*.exe
             dist-electron/*.yml
+            dist-electron/manifest.json
+            dist-electron/manifest.sig
           body: |
             نسخه ویندوز GameNet Manager
             - Setup: نصب معمولی روی ویندوز
